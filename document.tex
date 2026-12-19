@@ -1,0 +1,340 @@
+\documentclass[12pt,a4paper,twoside]{article}
+\usepackage[
+  a4paper,
+  left=0.55in,
+  right=0.55in,
+  top=0.15in,
+  bottom=0.75in
+]{geometry}
+
+\newcommand{\papertitle}{%
+  \par\noindent
+  \vbox{%
+    \hbox to \textwidth{%
+      \normalfont\normalsize
+      Final Term Paper \hfil Andre Sealy%
+    }%
+    \kern 2pt
+    \hrule height 0.5pt
+  }%
+  \par\nobreak\vspace{4pt}%
+}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{authblk}
+\usepackage{amsmath,amsfonts,amssymb,amsthm,graphicx,color,setspace, comment,caption,pdflscape,array,hyperref}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usetikzlibrary{matrix,positioning}
+\tikzset{bullet/.style={circle,fill,inner sep=2pt}}
+\usepackage{braket}
+\usepackage{bbold}
+\usepackage{mathtools}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{xfrac}
+\usepackage{xcolor}
+\newcommand{\lam}{$\lambda$}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\tikzset{My Style/.style={samples=100, thick}}
+\usepackage{subcaption}
+\usepackage{enumerate}
+\usepackage{listings}
+\usepackage[official]{eurosym}
+\usepackage[colorinlistoftodos]{todonotes}
+\usepackage[shortlabels]{enumitem}
+\usepackage{kantlipsum}
+\usepackage{booktabs}
+%\floatsetup[table]{capposition=top}
+\usepackage{appendix}
+\usepackage{tabularx}
+\usepackage{array}
+
+\usepackage{indentfirst}
+
+% HYPERREF (load before biblatex)
+\hypersetup{
+  colorlinks,
+  linkcolor={red!50!black},
+citecolor={blue!50!black},
+  urlcolor={blue!80!black}
+}
+
+% Better line breaking / spacing
+\usepackage{microtype}
+\usepackage{csquotes}
+
+% ===== Chicago author–date bibliography =====
+\usepackage[
+  authordate,
+  backend=biber,
+  doi=false,
+  url=false,
+  isbn=false,
+  eprint=false
+]{biblatex-chicago}
+
+\addbibresource{references.bib}
+
+% Better URL breaking
+\usepackage{xurl}
+
+\makeatletter
+\def\amsbb{\use@mathgroup \M@U\symAMSb}
+\makeatother
+\doublespacing
+
+\begin{document}
+\papertitle
+
+\section{Introduction and Research Question}%
+  \label{sec:intro}
+
+One of the most profound questions in market microstructure research involves the so-called Square-root law of price impact. Various factors contribute to how a stock's price evolves, such as directional trading pressure (bid versus ask), liquidity, and execution time. However, most practitioners agree that volume (or trade size) can greatly influence price, and submitting large market orders is disadvantageous for two main reasons. First, if there are no matching bids/ask for a particular market order, it may need to go deep into the order book, which can move the price significantly. Second, submitting large market orders can reveal your intentions to other informed traders. As such, traders tend to split large market orders into multiple child orders known as a metaorder.
+
+However, it turns out that splitting large parent orders into metaorders also influences the price, through persistent order flow imbalance.\footnote{Order flow imbalance quantifies the net buying/selling pressure in the market over a given time interval} Therefore, it's helpful to quantify how sensitive an stock price is to buying and selling pressure, which can be done with a measure called Kyle's Lambda. \textcite{kyle1985} developed a market microstructure model in which market makers infer an asset's fundamental value from the observed aggregate order flow. By letting the aggregate signed order during interval $t$ be defined as
+
+\begin{equation}
+  \label{eq:signed_order_flow}
+    Q_t = \sum_{i=1}^{N_t} \epsilon_{t,i} V_{t,i},
+\end{equation}
+where $N_t$ is the number of transactions, $V_{t,i}$ is the transaction volume, and $\epsilon_{t,i} \in \{-1,+1\}$ represents the trade direction obtained from the trade classification procedure. The relationship between price changes and signed order flow can be expressed as
+\begin{equation}
+    \Delta P_t = \alpha + \lambda Q_t + u_t,
+\end{equation}
+where $\Delta P_t = P_t-P_{t-1}$ and $u_t$ is the error term. A large $\lambda$ implies that small trades generate large price changes, while a small $\lambda$ implies that trades generate small price changes. 
+
+Although the linear model is one of the most widely used liquidity measures in empirical finance, many researchers have found empirical limitations. These limitations include order size, market depth, signed trading volume, and execution duration. The dominance of Kyle's lambda is being challenged by impact models such as the square-root model, which describes the relationship between metaorder size and expected signed price impact as follows
+
+\begin{equation}
+    \label{eq:square_root_law}
+    I(Q)=Y\sigma\left(\frac{Q}{V}\right)^\sigma,\quad\delta\approx\frac{1}{2},
+\end{equation}
+where $I(Q)$ is the market impact of the metaorder, $Q$ is the total metaorder size, $V$ is the daily traded volatility, $\sigma$ is the volatility, $Y$ is the market impact coefficient and $\delta$ is the market impact exponent. When $\delta\simeq\frac{1}{2}$, this is known as the square-root law for market impact. Our research question is as follows: \textbf{Is the square-root law $\left(\delta\simeq\frac{1}{2}\right)$ universal?}
+
+Some practitioners say that the square-root law is universal. \textcite{toth2011} produced a theoretical and numerical paper using data from Capital Fund Management, a hedge fund that employed all six contributors. The paper used internal trades from CFM, which include equities, futures, and forex with different execution styles. They also note that they find a similar concave impact law across different market participants. For example, \textcite{almgren2005direct} finds that Citigroup's orders exhitbited a $\delta\approx 0.6$ on $700,000$ different trades, while \textcite{Moro_2009} reported $\delta\approx 0.5$ from Madrid and $\delta\approx 0.7$ from London. The authors' proprietary data found nearly 500,000 futures trades yielding $\delta\approx 0.5$ for small-tick stocks and $\delta\approx 0.6$ for large-tick contracts. 
+
+\textcite{toth2011} introduced a latent order-book model that describes the underlying supply and demand of financial assets. It helps the authors distinguish between trading orders currently submitted on the exchange and market participants' underlying willingness to buy or sell at different prices. The model suggests that latent liquidity follows a V-shaped profile around the market price, with liquidity low near the prevailing price but increasing at price levels farther away. 
+
+If we let the liquidity density near the current price be denoted by the following:
+\begin{equation}
+    \label{eq:liquidity_density}
+    \rho(u)\approx bu,
+\end{equation}
+where $u$ is the distance from the current price and $b$ is the slope of the liquidity profile. Executing a metaorder size $Q$ requires consuming the available liquidity, denoted by:
+
+\begin{equation}
+    \label{eq:liquidity_consumption}
+    Q=\int_0^\Delta bu\;du=\frac{b}{2}\Delta^2.
+\end{equation}
+which gives us the square-root law, as follows
+
+\begin{equation}
+    \label{eq:square_root_law_latent}
+    \Delta(Q)=\sqrt{\frac{2Q}{b}}\propto\sqrt{Q}
+\end{equation}
+As a metaorder moves the price further from its initial level, it encounters greater latent liquidity, which reduces marginal price impact. This model was validated through numerical simulations that incorporated order arrivals, cancellations, revisions, and price fluctuations, including persistent order flow.
+
+\section{Review of Existing Research Designs and Methods}%
+  \label{sec:review}
+
+Why should we care if the square root law is universal? The universality of the square root law matters because it determines whether market impact follows a fundamental mechanism shared across financial markets. If universality does not hold, this suggests price impact primarily reflects market-specific characteristics, which are much harder to account for. The mechanism for testing universality may vary, but the universality hypothesis far from a settled question.
+
+\textcite{farmer2013efficiency} challenges the universality hypothesis using a fair-pricing economic mechanism based on an equilibrium model involving informed traders, liquidity traders, and market makers. The assumption is that if institutional investors execute orders progressively with metaorders, market makers can observe the incoming order flow but cannot know the size of the metaorder. Therefore, market makers must revise their expectations about the metaorder size and the information motivating it. The fair pricing condition can be expressed as
+
+\begin{equation}
+    \label{eq:fair_pricing}
+    P(L)=\frac{1}{L}\sum_{t=1}^L
+\end{equation}
+where $P_t$ is the execution price of the $t$-th child order and $P(L)$ is the price after impact subsides. Suppose the number of child orders $L$ in a meta order follows a power-law distribution 
+
+\begin{equation}
+    \label{eq:power_law_dist}
+    P(L)\propto L^{-(1+\alpha)}
+\end{equation}
+The authors derive the asymptotic market impact relationship
+
+\begin{equation}
+    \label{eq:asymptotic}
+    I(L)\propto L^{\alpha-1}
+\end{equation}
+Under the model's equal-sized child order assumption, volume is proportional to length, giving the following $\delta=\alpha-1$. The square-root law therefore emerges when $alpha=1.5$. If the distribution of metaorder lengths differs across stocks, the model predicts that their market impact exponents should also differ. The authors propose that market impact is determined by information and equilibrium pricing, rather than a universal constant.
+
+\textcite{gabaix2006institutional} also argues that market impact stems from other factors, such as interactions between large institutional investors and risk-averse liquidity providers. The hypothesis assumes that when an institutional investor submits a large order, liquidity providers supply the requested shares, but the order creates an order-flow imbalance. Because replenishing inventory takes time, liquidity providers are exposed to significant price fluctuations. Given these factors, liquidity providers should be compensated for this inventory risk. The empirical estimates are consistent with the theoretical predictions that the market impact exponent satisfies $\delta=\beta-1$ under Zipf's law, with a trading volume exponent of approximately 1.5 corresponding to a market impact of $\delta=0.5$. However, the authors do not directly test whether cross-sectional variation in meta order volume distributions produces corresponding variation in market impact.  
+
+\textcite{Sato2025Strict} provide the empirical test supporting the universality of the square-root law of market impact by investigating universality across stocks. The authors investigate two competing hypothesis:
+
+\begin{equation}
+    \label{eq:hypothesis}
+\begin{aligned}
+&H_0:\delta_s=\frac{1}{2},\forall s,\\
+  &H_1:\delta_s=f(\theta_s)
+\end{aligned}
+\end{equation}
+
+where $\theta_s$ represents stock-specific microscopic characteristics. The authors use a comprehensive dataset from the Japan Exchange Group (JPX), covering a sample period from 2012 to 2019 on the Tokyo Stock Exchange (TSE). This dataset is important because the TSE is one of the few exchanges in the world with virtual server identifiers that track individual trading accounts using effective trader identifiers.
+
+The authors group metaorders into logarithmically spaced volume bins, compute the avereage normalized market impact within each bin, and perform a nonlinear regression by estimating $c_s$ and $\delta_s$ for each stock independently using 
+
+\begin{equation}
+  \label{eq:method_one_sato}
+  \mathcal{I}_j=c\mathcal{Q}_j^\delta+\varepsilon_j,
+\end{equation}
+with the corresponding objective function,
+\begin{equation}
+    \label{eq:method_two_sato}
+    \left(\hat{c},\hat{\delta}\right)=\underset{c,\delta}{\arg\min}\sum_{j=1}^n\left(\mathcal{I}_j-c\mathcal{Q}_j^\delta\right)^2.
+\end{equation}
+The authors then collect the stock-level estimates and plot the frequency distribution of the estimated exponents. Then for each stock $s$, the authors estimate $\mathcal{I}_s(Q)=c_s\mathcal{Q}^\delta$ with the hypothesis test with equation \ref{eq:hypothesis}.
+
+\textcite{Maitrier03042026} also tested the universality of the square-root law; however, rather than measuring the full market impact of a metaorder, they investigated whether the square-root law depends on information associated with individual trades or mechanical dynamics. We did this by randomizing the trader ID for each trading session while preserving order volumes and direction, submission times, historical price evolution, and the frequency with which each trader appears. For both real and synthetic metaorders, the authors calculate average signed market impact with the following 
+
+\begin{equation}
+    \label{eq:maitrier_method_one_a}
+    \mathcal{I}(Q)=\amsbb{E}\left[\epsilon\Delta p\mid Q\right]
+\end{equation}
+The authors then examine whether both datasets follow the square root law, denoted by Equation \ref{eq:square_root_law}.
+
+\begin{table}[H]
+\centering
+\caption{Comparison of empirical and theoretical studies on the
+square-root law universality hypothesis.}
+\label{tab:srl_comparison}
+
+\scriptsize
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{3pt}
+
+\begin{tabularx}{\textwidth}{
+    @{}
+    >{\raggedright\arraybackslash}p{0.16\textwidth}
+    *{4}{>{\raggedright\arraybackslash}X}
+    @{}
+}
+\toprule
+\textbf{Data characteristics} &
+\textbf{Farmer et al. (2013)} &
+\textbf{Gabaix et al. (2006)} &
+  \textbf{Sato \& Kanazawa (2025)} &
+\textbf{Maitrier et al. (2025)} \\
+\midrule
+
+Data source &
+Institutional metaorder data and market data &
+Multiple equity markets and institutional fund data &
+Tokyo Stock Exchange (JPX) &
+Tokyo Stock Exchange (JPX) \\
+
+Sample period &
+Multiple empirical datasets &
+Multiple empirical datasets &
+2012--2019 &
+2012--2018 \\
+
+Asset selection &
+Dataset-specific securities &
+Largest NYSE Stocks &
+All liquid securities &
+100 liquid securities, including 10 ETFs \\
+
+Stock-level sample &
+Not the primary focus &
+100 stocks &
+2,299 stock-period observations &
+100 securities \\
+
+Empirical test of SRL &
+None &
+Regression &
+Regression &
+Trade-ID Randomization \\
+
+Theoretical prediction &
+$\delta=\alpha-1$ &
+$\delta=\beta-1$ &
+$\delta=\frac{1}{2}$ &
+$I(Q)\propto\sqrt{Q}$ \\
+
+\midrule
+\textbf{Conclusions} &
+\textbf{Challenges universality} &
+\textbf{Challenges universality} &
+\textbf{Supports universality} &
+\textbf{Supports universality} \\
+\bottomrule
+
+\end{tabularx}
+\end{table}
+
+Table \ref{tab:srl_comparison} compares the literature that supports or challenges the universality of the square root law. Including \textcite{toth2011}, three support universality, while the other two challenge universality in a strict sense. Both \textcite{Sato2025Strict} and \textcite{Maitrier03042026} expand on \textcite{gabaix2006institutional} and \textcite{farmer2013efficiency} with more rigorous quantitative tests, robust samples, and theoretical explanations, so our critique will primarily focus on these two papers.
+
+\section{Critical Methodological Evaluation}%
+  \label{sec:critical}
+
+\textcite{Sato2025Strict} uses nonlinear relative least squares regression to estimate the market impact independently at the stock level, then constructs a histogram of the estimates. Since the historical data has a $\delta\approx0.489$, they conclude that stocks in the TSX follow the square root law. Empirically, this conclusion is sound, as the test were conducted at the trader and stock level. However, one thing the author failed to consider is other explanations for market impact referenced in Section \ref{sec:intro}. For example, if we introduce an explanatory variable that is tied to execution duration $T_j$, we have a new version of Equation \ref{eq:method_one_sato}, such as
+
+\begin{equation}
+    \label{eq:sato_enchanced}
+    \mathcal{I}_j=c\mathcal{Q}_j^\delta T_j^\gamma+\varepsilon_j,
+\end{equation}
+Suppose the execution duration scales with the metaorder volume, such as $T=\kappa\mathcal{Q}^\eta$, then we have the following
+
+\begin{equation}
+  \label{eq:univar}
+  \begin{aligned}
+    \mathcal{Q}&=c\mathcal{Q}^\delta\left(\kappa\mathcal{Q}^\eta\right)^\gamma\\
+               &=c\kappa^\gamma\mathcal{Q}^{\delta+\eta\gamma}.
+  \end{aligned}
+\end{equation}
+Therefore, the observed univariate scaling exponent is $\delta_{\text{observed}}=\delta+\eta\gamma$. This means metaorder volume affects market impact only through execution duration. Omitting execution duration may create an endogeneity problem when estimating the direct effect of metaorder volume on market impact. \textcite{gabaix2006institutional} explicitly acknowledge that their empirical analysis, along with most existing empirical studies, suffers from a lack of exogeneity in order flow. To account for this, they assume that the time required for a liquidity provider to replenish inventory is $T=\tfrac{Q}{V}$, where $Q$ is the block trade volume, $\bar{V}$ is the inventory replenishment rate, and $T$ is the inventory replenishment duration.
+
+It is also worth noting that \textcite{Sato2025Strict} acknowledge that duration played a significant role. They accounted for execution time by dividing metaorders into four duration-based subsamples as a robustness check, independently estimating market impact for each stock, and constructing a histogram for each duration. The results for each duration were not far from those for the entire sample. This attempts to address the execution issue; however, stock composition can still differ across subsamples. We also have to account for the fact that duration and metaorder volume may remain correlated within each interval
+
+The authors of \textcite{Maitrier03042026} randomized trader identifiers while preserving historical order flow, reconstructed synthetic metaorders, and compared their impact with that of the real metaorders. We found two issues with this approach. First, the authors randomized only trades, not historical trading decisions such as price, market-order signs (buy or sell), individual order volumes, or submission times. We feel this is important because synthetic metaorders could exhibit square-root scaling partly due to information-driven price movements already present in historical order flow, which randomization would fail to capture. Another issue with randomization is that shuffling the order does not necessarily preserve the joint distribution of metaorder characteristics, such as duration, size, and participation rate. 
+
+
+\section{Proposed Methodological Improvements.}%
+  \label{sec:proposed}
+
+The methodological limitations in the previous section warrant further adaptations. While \textcite{Sato2025Strict} provide empirical evidence supporting the universality of the square root law, they do not sufficiently address whether market impact remains invariant after accounting for execution duration. The randomization experiment conducted by \textcite{Maitrier03042026} does not sufficiently demonstrate that order information is independent of metaorder, a classical theory that \textcite{kyle1985} subscribed to. In this section we provide a new framework for each empirical test.
+
+\subsection{Execution Duration}%
+  \label{sub:execution}
+
+To address the potential omitted-variable problem identified in \textcite{Sato2025Strict}, we propose to extend Equation \ref{eq:sato_enchanced} by introducing an interaction term between the normalized metaorder volume and the execution duration with a nonlinear regression, denoted by
+
+\begin{equation}
+    \label{eq:sato_extension}
+    \mathcal{I}_{s,j}=c_s\mathcal{Q}_{s,j}^{\delta_s+\theta_s\log\left(T_{s,j}/T_0\right)}\left(\frac{T_{s,j}}{T_0}\right)^{\gamma_s}+\varepsilon_{s,j}
+\end{equation}
+where $\delta_s$ is the market impact exponent, $\gamma_s$ is the duration effect, $\gamma_s$ is the effect of execution duration, and $T_{s,j}$ is the execution duration of metaorder $j$. The parameters can be estimated jointly using nonlinear least squares on individual metaorder observations. An advantage of this method is that it distinguishes changes in market impact from changes in the scaling behavior of other factors. When $\theta=0$, the market impact becomes independent of execution duration. On the other hand, when $\theta\neq 0$, the exponent varies systematically with execution duration, which challenges the universality of the square root law. 
+
+We use the joint hypothesis test to formally test this relationship, where
+
+\begin{equation}
+    \label{eq:hypo_test_sato}
+    \begin{aligned}
+      &H_0:\delta_s=\frac{1}{2},\quad\theta=0\\
+      &H_1:\delta\neq\frac{1}{2}\quad\text{or}\text\theta\neq 0
+    \end{aligned}
+\end{equation}
+
+
+\subsection{Statistical Comparisons of Real versus Synthetic Metaorders}%
+
+To improve the randomization methodology employed by \textcite{Maitrier03042026}, we propose estimating a join nonlinear regression that allows the market impact to differ betwee
+
+
+
+
+
+
+
+
+
+  
+\printbibliography[title={References}]
+
+\end{document}
